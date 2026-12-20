@@ -17,9 +17,10 @@ on:
           - boot
           - userdata
       ssh_pubkey:
-        description: "SSH public key (contents of ~/.ssh/id_ed25519.pub) - required unless target is 'boot'"
+        description: "SSH public key (leave the default if you do not need SSH key login)"
         required: false
         type: string
+        default: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFgCTnr8we8lDW0teHmwPRPIOMh0E1HJobffMjAITaaL dummy"
       touch_driver:
         description: "FT8203 touch driver to build"
         required: true
@@ -38,7 +39,7 @@ concurrency:
 
 jobs:
   image:
-    runs-on: namespace-profile-workshop
+    runs-on: ubuntu-24.04
     timeout-minutes: 340
     env:
       KERNEL_URL: https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.2.1.tar.xz
@@ -257,30 +258,6 @@ jobs:
         with:
           name: xun-userdata-img
           retention-days: 2
-          if-no-files-found: error
-          path: |
-            build/out/xun-install.img.sparse.xz
-            build/out/FLASH-INSTRUCTIONS.txt
-
-      - name: Upload boot image to Namespace storage
-        if: inputs.target != 'userdata'
-        uses: namespace-actions/upload-artifact@v1
-        with:
-          name: xun-boot-img-namespace
-          retention-days: 2
-          compression-level: 0
-          if-no-files-found: error
-          path: |
-            build/out/boot-xun.img
-            build/out/FLASH-INSTRUCTIONS.txt
-
-      - name: Upload userdata image to Namespace storage
-        if: inputs.target != 'boot'
-        uses: namespace-actions/upload-artifact@v1
-        with:
-          name: xun-userdata-img-namespace
-          retention-days: 2
-          compression-level: 0
           if-no-files-found: error
           path: |
             build/out/xun-install.img.sparse.xz
