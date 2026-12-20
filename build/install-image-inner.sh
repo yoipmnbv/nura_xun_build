@@ -151,9 +151,9 @@ SystemAccount=false
 ACCOUNTS
 chmod 600 "$ROOT/var/lib/AccountsService/users/xun"
 
-# pt_BR, America/Sao_Paulo e teclado ABNT2 (mude com LOCALE/TZ_NAME/KB_LAYOUT)
-sh "$BASE/set-locale.sh" "$ROOT" "${LOCALE:-pt_BR.UTF-8}" \
-	"${TZ_NAME:-America/Sao_Paulo}" "${KB_LAYOUT:-br}"
+# English (US), UTC, keyboard layouts us + ru (switch with Super+Space)
+sh "$BASE/set-locale.sh" "$ROOT" "${LOCALE:-en_US.UTF-8}" \
+	"${TZ_NAME:-UTC}" "${KB_LAYOUT:-us,ru}"
 
 # --- SSH access ----------------------------------------------------------
 install -d -m 700 "$ROOT/root/.ssh"

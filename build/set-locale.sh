@@ -19,6 +19,11 @@ ROOT=${1:-/}
 LOC=${2:-pt_BR.UTF-8}
 TZ_NAME=${3:-America/Sao_Paulo}
 LAYOUT=${4:-br}
+# Accept several layouts separated by commas, e.g. "us,ru"
+SRC=""
+for l in $(echo "$LAYOUT" | tr ',' ' '); do
+	SRC="$SRC${SRC:+, }('xkb', '$l')"
+done
 ROOT=${ROOT%/}                 # "/" vira "", para os caminhos abaixo
 LANG_SHORT=${LOC%%.*}          # pt_BR
 LANG_BASE=${LANG_SHORT%%_*}    # pt
@@ -49,8 +54,8 @@ mkdir -p "$ROOT/etc/dconf/db/local.d"
 cat >"$ROOT/etc/dconf/db/local.d/10-locale" <<EOF
 # Gerado por build/set-locale.sh: teclado padrão "$LAYOUT"
 [org/gnome/desktop/input-sources]
-sources=[('xkb', '$LAYOUT')]
-mru-sources=[('xkb', '$LAYOUT')]
+sources=[$SRC]
+mru-sources=[$SRC]
 EOF
 
 # Idioma do usuário xun no AccountsService (o GDM usa isso no login)
@@ -72,8 +77,8 @@ if [ -z "$ROOT" ]; then
 		su xun -s /bin/sh -c "
 			cur=\$(dbus-run-session gsettings get org.gnome.desktop.input-sources sources 2>/dev/null)
 			case \"\$cur\" in *libpinyin*|'')
-				dbus-run-session gsettings set org.gnome.desktop.input-sources sources \"[('xkb', '$LAYOUT')]\"
-				dbus-run-session gsettings set org.gnome.desktop.input-sources mru-sources \"[('xkb', '$LAYOUT')]\" ;;
+				dbus-run-session gsettings set org.gnome.desktop.input-sources sources \"[$SRC]\"
+				dbus-run-session gsettings set org.gnome.desktop.input-sources mru-sources \"[$SRC]\" ;;
 			esac" 2>/dev/null || true
 	fi
 	echo "idioma $LOC, fuso $TZ_NAME, teclado $LAYOUT. Reinicie para aplicar."
