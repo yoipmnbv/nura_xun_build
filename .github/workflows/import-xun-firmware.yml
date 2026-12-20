@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   import-firmware:
-    runs-on: namespace-profile-workshop
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out nura_xun
         uses: actions/checkout@v4
